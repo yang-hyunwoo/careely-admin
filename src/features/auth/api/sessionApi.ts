@@ -24,6 +24,9 @@ async function openSession(
   const account = await request<AccountDto>("/api/auth/me", {
     headers: { Authorization: `Bearer ${accessToken}` },
   });
+  if (typeof account?.accountId !== "string" || !account.accountId.trim()) {
+    throw new ApiError(502);
+  }
   if (account.role !== "ADMIN") throw new ApiError(403, "ADMIN_REQUIRED");
   return { account, accessToken };
 }

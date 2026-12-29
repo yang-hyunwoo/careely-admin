@@ -24,9 +24,12 @@ const client = load("src/lib/api/client.ts");
 
 function fixture(t, fetchMock, refresh) {
   t.mock.method(globalThis, "fetch", fetchMock);
-  const session = (accessToken) => ({
+  const session = (
     accessToken,
-    account: { email: "admin@example.test", role: "ADMIN" },
+    accountId = "00000000-0000-4000-8000-000000000001",
+  ) => ({
+    accessToken,
+    account: { accountId, email: "admin@example.test", role: "ADMIN" },
   });
   let restoreCount = 0;
   const storeModule = load("src/features/auth/store/useAdminSessionStore.ts", {
@@ -114,6 +117,23 @@ test("갱신 대기 중 재로그인하면 이전 갱신 결과를 적용하지 
   delayed.resolve();
   await assert.rejects(request, { code: "SESSION_CHANGED" });
   assert.equal(store.getState().state.session.accessToken, "new-login");
+});
+
+test("다른 탭의 계정으로 갱신되면 요청을 재시도하지 않고 로그인을 요구한다", async (t) => {
+  const calls = [];
+  const { adminRequest, store, restores } = fixture(
+    t,
+    async (_, options) => {
+      calls.push(token(options));
+      return unauthorized();
+    },
+    (session) => session("other-admin", "00000000-0000-4000-8000-000000000002"),
+  );
+  await store.getState().initialize();
+  await assert.rejects(adminRequest("/api/items"), { code: "SESSION_CHANGED" });
+  assert.deepEqual(calls, ["Bearer initial"]);
+  assert.equal(restores(), 2);
+  assert.equal(store.getState().state.kind, "login");
 });
 
 test("쓰기 요청은 세션을 갱신해도 다시 전송하지 않는다", async (t) => {

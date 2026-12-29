@@ -62,6 +62,9 @@ export const useAdminSessionStore = create<AdminSessionStore>((set, get) => ({
     })
       .then((tokens) => {
         get().sessionFor(session.loginId);
+        if (tokens.account.accountId !== session.account.accountId) {
+          throw new ApiError(401, "SESSION_CHANGED");
+        }
         const renewed = { ...tokens, loginId: session.loginId };
         set({ state: { kind: "ready", session: renewed } });
         return renewed;
