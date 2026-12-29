@@ -1,0 +1,124 @@
+{
+  "skills": {
+    "animation-vocabulary": {
+      "commit": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
+      "computedHash": "c26652dd1cac61193864108ff481e1f55e3f5943e462750362ad035033d6d81c",
+      "skillPath": "skills/animation-vocabulary/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "apple-design": {
+      "commit": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
+      "computedHash": "d1286bfd40bb6612bda04ae5d3bdc9dcbafe13980e97d5e721b076a7b90942ad",
+      "skillPath": "skills/apple-design/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "brand": {
+      "commit": "336a501bafa5d34c3d91f39b45d35636d410252b",
+      "computedHash": "326390a8b57dc7a800b1a88a309431d3235b5376e8100573507d9af57a1f2b1d",
+      "skillPath": ".claude/skills/brand/SKILL.md",
+      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "sourceType": "github"
+    },
+    "break-ui": {
+      "commit": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
+      "computedHash": "0c935c5466050f33881d3ee5fcd1a4f17d13372995d3c1171817066a770c8e72",
+      "skillPath": "skills/break-ui/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "choreograph": {
+      "commit": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
+      "computedHash": "0bc806df9290ab6f8f8a8838aecc45583516a92673044d7ea8acaf4106ab25a1",
+      "skillPath": "skills/choreograph/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "design-system": {
+      "commit": "336a501bafa5d34c3d91f39b45d35636d410252b",
+      "computedHash": "f7af73a2c90466a78b36fea94da7f1a85ce2543c0f12f2a8c84ea2e294820762",
+      "skillPath": ".claude/skills/design-system/SKILL.md",
+      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "sourceType": "github"
+    },
+    "frontend-design": {
+      "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+      "computedHash": "83485963700bcf11d5bf78118facb301676b69d918fee2e45a95e7f1a2840f6c",
+      "skillPath": "skills/frontend-design/SKILL.md",
+      "source": "anthropics/skills",
+      "sourceType": "github"
+    },
+    "gestures": {
+      "commit": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
+      "computedHash": "4183654d8e9c974c0c830052f8fb96e1cc9b179a648f6e27749419a592d2016f",
+      "skillPath": "skills/gestures/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "mobile-native": {
+      "commit": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
+      "computedHash": "6f92ddd89e79fea825c1ad99fccb9eba5fb031bf9f492f55ed0bf700bc8db0c9",
+      "skillPath": "skills/mobile-native/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "pick-ui-library": {
+      "commit": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
+      "computedHash": "d2664d0251f9999baa0476119184c5dc2bdc8fb1b9173cfff87eee62e3967a13",
+      "skillPath": "skills/pick-ui-library/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "prototype": {
+      "commit": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
+      "computedHash": "edf605585f50e5244dbdef490f29504575ea87a1f11c9d2e3203f7edc3a211d6",
+      "skillPath": "skills/prototype/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "ui-ux-pro-max": {
+      "commit": "336a501bafa5d34c3d91f39b45d35636d410252b",
+      "computedHash": "c0ef2d65d90faebbd6e7a6b2a3a0345f88c514d0e457f055dcafe3b90755c89c",
+      "skillPath": ".claude/skills/ui-ux-pro-max/SKILL.md",
+      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "sourceType": "github"
+    },
+    "vercel-composition-patterns": {
+      "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+      "computedHash": "b65525acaa709f7565aefd21d5def822cb4169cb1e78cd0e4fef630f084ff088",
+      "skillPath": "skills/composition-patterns/SKILL.md",
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github"
+    },
+    "vercel-react-best-practices": {
+      "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+      "computedHash": "5b2570ca07db182833ba721f0f2c4482370a91a2d4b494050c3388fb8efe6a05",
+      "skillPath": "skills/react-best-practices/SKILL.md",
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github"
+    },
+    "vercel-react-native-skills": {
+      "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+      "computedHash": "90da57bae48f3e5c53c0aa83348a246c535f1fe7a27e2df12082542edd4fe642",
+      "skillPath": "skills/react-native-skills/SKILL.md",
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github"
+    },
+    "vercel-react-view-transitions": {
+      "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+      "computedHash": "9fd42b262389ec3bf42be149437823e98263c308323e44cebf33a2fe28c4eeb4",
+      "skillPath": "skills/react-view-transitions/SKILL.md",
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github"
+    },
+    "web-design-guidelines": {
+      "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+      "computedHash": "5994e4cfd86144903d2ba750f862b9e36af15e3297aac983679e347b99f6cb71",
+      "skillPath": "skills/web-design-guidelines/SKILL.md",
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
