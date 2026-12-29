@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
+    "test": "node --test tests/*.test.mjs",
     "format": "prettier --write",
     "format:check": "prettier --check",
     "typecheck": "tsc --noEmit"
@@ -14,7 +15,8 @@
   "dependencies": {
     "next": "^15.5.0",
     "react": "^19.1.0",
-    "react-dom": "^19.1.0"
+    "react-dom": "^19.1.0",
+    "zustand": "^5.1.1"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.0",
