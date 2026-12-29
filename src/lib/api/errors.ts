@@ -9,6 +9,8 @@ export function apiErrorMessage(error: unknown) {
     return "서버에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.";
   if (error.code === "SESSION_RENEWED")
     return "세션을 갱신했습니다. 요청을 다시 실행해 주세요.";
+  if (error.code === "SESSION_CHANGED")
+    return "로그인 세션이 변경되었습니다. 요청을 다시 실행해 주세요.";
   if (error.status === 401)
     return "로그인 정보가 올바르지 않거나 세션이 만료되었습니다.";
   if (error.status === 403)

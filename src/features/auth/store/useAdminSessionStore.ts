@@ -6,7 +6,7 @@ import { apiErrorMessage } from "@/lib/api/errors";
 import { loginAdmin, restoreAdmin } from "../api/sessionApi";
 import type { LoginDto } from "../dto/sessionDto";
 
-type Session = Awaited<ReturnType<typeof loginAdmin>>;
+type Session = Awaited<ReturnType<typeof loginAdmin>> & { loginId: symbol };
 type SessionState =
   | { kind: "idle" | "loading" | "signingIn" }
   | { kind: "login"; message?: string }
@@ -19,7 +19,10 @@ type AdminSessionStore = {
   signIn: (login: LoginDto) => Promise<void>;
   renew: (session: Session) => Promise<Session>;
   expire: (session: Session) => void;
+  sessionFor: (loginId: symbol) => Session;
 };
+
+const pendingRenewals = new WeakMap<Session, Promise<Session>>();
 
 function requiresLogin(error: unknown) {
   return (
@@ -35,7 +38,10 @@ export const useAdminSessionStore = create<AdminSessionStore>((set, get) => ({
     if (kind !== "idle" && kind !== "error") return;
     set({ state: { kind: "loading" } });
     try {
-      set({ state: { kind: "ready", session: await restoreAdmin() } });
+      const session = await restoreAdmin();
+      set({
+        state: { kind: "ready", session: { ...session, loginId: Symbol() } },
+      });
     } catch (error) {
       set({
         state: requiresLogin(error)
@@ -45,21 +51,35 @@ export const useAdminSessionStore = create<AdminSessionStore>((set, get) => ({
     }
   },
   async renew(session) {
-    const current = get().state;
-    if (current.kind !== "ready") throw new ApiError(401);
-    if (current.session !== session) return current.session;
+    const current = get().sessionFor(session.loginId);
+    if (current !== session) return current;
 
-    try {
-      const renewed = await restoreAdmin();
-      const latest = get().state;
-      if (latest.kind !== "ready") throw new ApiError(401);
-      if (latest.session !== session) return latest.session;
-      set({ state: { kind: "ready", session: renewed } });
-      return renewed;
-    } catch (error) {
-      if (requiresLogin(error)) get().expire(session);
-      throw error;
+    const pending = pendingRenewals.get(session);
+    if (pending) return pending;
+
+    const renewal = restoreAdmin(() => {
+      get().sessionFor(session.loginId);
+    })
+      .then((tokens) => {
+        get().sessionFor(session.loginId);
+        const renewed = { ...tokens, loginId: session.loginId };
+        set({ state: { kind: "ready", session: renewed } });
+        return renewed;
+      })
+      .catch((error: unknown) => {
+        if (requiresLogin(error)) get().expire(session);
+        throw error;
+      })
+      .finally(() => pendingRenewals.delete(session));
+    pendingRenewals.set(session, renewal);
+    return renewal;
+  },
+  sessionFor(loginId) {
+    const current = get().state;
+    if (current.kind !== "ready" || current.session.loginId !== loginId) {
+      throw new ApiError(401, "SESSION_CHANGED");
     }
+    return current.session;
   },
   expire(session) {
     const current = get().state;
@@ -71,7 +91,10 @@ export const useAdminSessionStore = create<AdminSessionStore>((set, get) => ({
     if (get().state.kind !== "login") return;
     set({ state: { kind: "signingIn" } });
     try {
-      set({ state: { kind: "ready", session: await loginAdmin(login) } });
+      const session = await loginAdmin(login);
+      set({
+        state: { kind: "ready", session: { ...session, loginId: Symbol() } },
+      });
     } catch (error) {
       const message =
         error instanceof ApiError && error.code === "ADMIN_REQUIRED"

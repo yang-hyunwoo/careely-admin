@@ -29,22 +29,18 @@ async function openSession(
 }
 
 export const loginAdmin = (login: LoginDto) =>
-  openSession("/api/auth/web/login", login);
+  withSessionLock(() => openSession("/api/auth/web/login", login));
 
-let restoration: ReturnType<typeof openSession> | undefined;
-
-async function restoreWithLock() {
+async function withSessionLock<T>(action: () => Promise<T>) {
   if (!navigator.locks?.request) {
     throw new ApiError(0, "REFRESH_LOCK_UNAVAILABLE");
   }
-  return await navigator.locks.request("careely.web.refresh", () =>
-    openSession("/api/auth/web/refresh"),
-  );
+  return await navigator.locks.request("careely.web.refresh", action);
 }
 
-export function restoreAdmin() {
-  restoration ??= restoreWithLock().finally(() => {
-    restoration = undefined;
+export function restoreAdmin(checkSession?: () => void) {
+  return withSessionLock(() => {
+    checkSession?.();
+    return openSession("/api/auth/web/refresh");
   });
-  return restoration;
 }
