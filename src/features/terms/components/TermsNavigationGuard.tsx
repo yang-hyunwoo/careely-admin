@@ -4,6 +4,7 @@ import {
   createContext,
   useContext,
   useEffect,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -12,6 +13,7 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 
 type NavigationGuard = {
   setDirty: (dirty: boolean) => void;
+  confirmAction: (action: () => void) => void;
   confirmNavigation: (
     event: { preventDefault: () => void },
     href: string,
@@ -26,7 +28,46 @@ export function useTermsNavigationGuard() {
 export function TermsNavigationGuard({ children }: { children: ReactNode }) {
   const router = useRouter();
   const [dirty, setDirty] = useState(false);
-  const [destination, setDestination] = useState<string>();
+  const [pendingAction, setPendingAction] = useState<() => void>();
+  const historyGuard = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!dirty || historyGuard.current) return;
+    const state = window.history.state;
+    if (typeof state?.termsGuardEntry === "string") {
+      historyGuard.current = state.termsGuardEntry;
+      return;
+    }
+    const id = crypto.randomUUID();
+    historyGuard.current = id;
+    window.history.replaceState({ ...state, termsGuardBase: id }, "");
+    window.history.pushState({ ...state, termsGuardEntry: id }, "");
+  }, [dirty]);
+
+  useEffect(() => {
+    function onPopState(event: PopStateEvent) {
+      const id = historyGuard.current;
+      if (!id || event.state?.termsGuardBase !== id) return;
+
+      // This is the same editor entry. Keep Next.js from restoring it
+      // while the confirmation is open.
+      event.stopImmediatePropagation();
+      if (!dirty) {
+        window.history.back();
+        return;
+      }
+
+      const { termsGuardBase: previousGuard, ...state } = event.state;
+      window.history.pushState(
+        { ...state, termsGuardEntry: previousGuard },
+        "",
+      );
+      setPendingAction(() => () => window.history.go(-2));
+    }
+
+    window.addEventListener("popstate", onPopState, true);
+    return () => window.removeEventListener("popstate", onPopState, true);
+  }, [dirty]);
 
   useEffect(() => {
     if (!dirty) return;
@@ -40,28 +81,32 @@ export function TermsNavigationGuard({ children }: { children: ReactNode }) {
 
   const guard: NavigationGuard = {
     setDirty,
+    confirmAction(action) {
+      if (dirty) setPendingAction(() => action);
+      else action();
+    },
     confirmNavigation(event, href) {
       if (!dirty) return;
       event.preventDefault();
-      setDestination(href);
+      setPendingAction(() => () => router.push(href));
     },
   };
 
   return (
     <TermsNavigationContext.Provider value={guard}>
       {children}
-      {destination && (
+      {pendingAction && (
         <ConfirmDialog
           title="저장하지 않고 나갈까요?"
           description="저장하지 않은 변경 사항은 사라지며 복구할 수 없습니다."
           cancelLabel="계속 작성"
           confirmLabel="저장하지 않고 나가기"
           primaryAction="cancel"
-          onCancel={() => setDestination(undefined)}
+          onCancel={() => setPendingAction(undefined)}
           onConfirm={() => {
             setDirty(false);
-            setDestination(undefined);
-            router.push(destination);
+            setPendingAction(undefined);
+            pendingAction();
           }}
         />
       )}

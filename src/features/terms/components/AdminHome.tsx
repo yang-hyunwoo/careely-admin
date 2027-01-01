@@ -35,7 +35,9 @@ function AdminWorkspace({ preview, children }: Props) {
       email={email}
       navigation={navigation}
       activePath="/"
-      onSignOut={signOut}
+      onSignOut={() =>
+        navigationGuard ? navigationGuard.confirmAction(signOut) : signOut()
+      }
       onNavigate={navigationGuard?.confirmNavigation}
     >
       {children ?? (
