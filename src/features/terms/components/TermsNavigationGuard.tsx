@@ -38,10 +38,17 @@ export function TermsNavigationGuard({ children }: { children: ReactNode }) {
       historyGuard.current = state.termsGuardEntry;
       return;
     }
-    const id = crypto.randomUUID();
+    // Forward navigation can land on the original editor entry. Reuse
+    // its marker so the new guard replaces any remaining forward entry.
+    const id =
+      typeof state?.termsGuardBase === "string"
+        ? state.termsGuardBase
+        : crypto.randomUUID();
     historyGuard.current = id;
     window.history.replaceState({ ...state, termsGuardBase: id }, "");
-    window.history.pushState({ ...state, termsGuardEntry: id }, "");
+    const entryState = { ...state };
+    delete entryState.termsGuardBase;
+    window.history.pushState({ ...entryState, termsGuardEntry: id }, "");
   }, [dirty]);
 
   useEffect(() => {
