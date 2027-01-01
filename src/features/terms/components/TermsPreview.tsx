@@ -7,7 +7,6 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { EmptyState } from "@/components/ui/Feedback";
-import { FormField } from "@/components/ui/FormField";
 import { DataTable } from "@/components/ui/DataTable";
 import { Pagination } from "@/components/ui/Pagination";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -17,6 +16,8 @@ import {
   type PreviewTermsDocument,
 } from "../previewTerms";
 
+import { emptyTermsSearch, TermsSearch } from "./TermsSearch";
+
 const statusLabel = { draft: "게시 전", published: "게시됨" };
 const RichTextEditor = dynamic(() =>
   import("@/components/ui/RichTextEditor").then(
@@ -24,12 +25,7 @@ const RichTextEditor = dynamic(() =>
   ),
 );
 const pageSize = 10;
-const emptyFilters = { keyword: "", status: "", type: "" };
-const statusFilters = [
-  { value: "", label: "전체" },
-  { value: "draft", label: "게시 전" },
-  { value: "published", label: "게시됨" },
-] as const;
+const statusFilters = Object.entries(statusLabel);
 
 export function TermsPreview({
   initialDocuments,
@@ -39,10 +35,8 @@ export function TermsPreview({
   email: string;
 }) {
   const [documents, setDocuments] = useState(initialDocuments);
-  const [keyword, setKeyword] = useState("");
-  const [statusFilter, setStatusFilter] = useState("");
-  const [documentType, setDocumentType] = useState("");
-  const [appliedFilters, setAppliedFilters] = useState(emptyFilters);
+  const [filters, setFilters] = useState(emptyTermsSearch);
+  const [appliedFilters, setAppliedFilters] = useState(emptyTermsSearch);
   const [page, setPage] = useState(1);
   const [selectedId, setSelectedId] = useState<string>();
   const [confirming, setConfirming] = useState(false);
@@ -53,11 +47,11 @@ export function TermsPreview({
   const searchInput = useRef<HTMLInputElement>(null);
   const selected = documents.find(({ id }) => id === selectedId);
   const canPublish = selected?.status === "draft";
-  const searchText = appliedFilters.keyword;
+  const searchText = appliedFilters.keyword.toLowerCase();
   const visibleDocuments = documents.filter(
     ({ title, version, status, type }) =>
       (!appliedFilters.status || status === appliedFilters.status) &&
-      (!appliedFilters.type || type === appliedFilters.type) &&
+      (!appliedFilters.documentType || type === appliedFilters.documentType) &&
       [title, version].some((value) =>
         value.toLowerCase().includes(searchText),
       ),
@@ -173,7 +167,7 @@ export function TermsPreview({
           !selected && (
             <Link
               className="ui-button ui-button--primary terms-management__register"
-              href="/terms/new"
+              href="/terms/new?preview=1"
             >
               새 버전 등록
             </Link>
@@ -185,86 +179,17 @@ export function TermsPreview({
           className="terms-management__list--interactive"
           aria-label="문서 목록"
         >
-          <form
-            role="search"
-            aria-label="약관·정책 검색"
-            className="terms-management__search"
-            onSubmit={(event) => {
-              event.preventDefault();
-              setAppliedFilters({
-                keyword: keyword.trim().toLowerCase(),
-                status: statusFilter,
-                type: documentType,
-              });
+          <TermsSearch
+            filters={filters}
+            documentTypes={Object.entries(previewDocumentTypes)}
+            statuses={statusFilters}
+            searchInput={searchInput}
+            onChange={setFilters}
+            onSearch={(filters) => {
+              setAppliedFilters(filters);
               setPage(1);
             }}
-          >
-            <FormField label="문서명·버전">
-              {(field) => (
-                <input
-                  {...field}
-                  ref={searchInput}
-                  type="search"
-                  name="keyword"
-                  placeholder="문서명 또는 버전 입력"
-                  value={keyword}
-                  onChange={(event) => setKeyword(event.target.value)}
-                />
-              )}
-            </FormField>
-            <FormField label="문서 종류">
-              {(field) => (
-                <select
-                  {...field}
-                  name="documentType"
-                  value={documentType}
-                  onChange={(event) => setDocumentType(event.target.value)}
-                >
-                  <option value="">전체</option>
-                  {Object.entries(previewDocumentTypes).map(
-                    ([value, label]) => (
-                      <option key={value} value={value}>
-                        {label}
-                      </option>
-                    ),
-                  )}
-                </select>
-              )}
-            </FormField>
-            <FormField label="게시 상태">
-              {(field) => (
-                <select
-                  {...field}
-                  name="status"
-                  value={statusFilter}
-                  onChange={(event) => setStatusFilter(event.target.value)}
-                >
-                  {statusFilters.map(({ value, label }) => (
-                    <option key={value} value={value}>
-                      {label}
-                    </option>
-                  ))}
-                </select>
-              )}
-            </FormField>
-            <div className="terms-management__search-actions">
-              <Button
-                onClick={() => {
-                  setKeyword("");
-                  setStatusFilter("");
-                  setDocumentType("");
-                  setAppliedFilters(emptyFilters);
-                  setPage(1);
-                  searchInput.current?.focus();
-                }}
-              >
-                초기화
-              </Button>
-              <Button type="submit" variant="primary">
-                검색
-              </Button>
-            </div>
-          </form>
+          />
           <p className="terms-management__result-count" role="status">
             총 {visibleDocuments.length}건
           </p>

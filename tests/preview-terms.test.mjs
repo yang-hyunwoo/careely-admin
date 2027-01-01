@@ -26,6 +26,27 @@ function load(name, imports = {}, storage) {
 const termsModule = load("previewTerms");
 const { nextPreviewVersion, previewTerms } = termsModule;
 
+test("약관 목록 주소의 검색 조건과 페이지가 왕복 후에도 유지된다", () => {
+  const { readTermsListQuery, termsListQuerySuffix } = load("termsListQuery");
+  const query = {
+    filters: {
+      keyword: "v1.2 & 약관",
+      documentType: "TERMS",
+      status: "PUBLISHED",
+    },
+    page: 2,
+  };
+
+  assert.deepEqual(
+    readTermsListQuery(new URLSearchParams(termsListQuerySuffix(query))),
+    query,
+  );
+  assert.equal(
+    termsListQuerySuffix(readTermsListQuery(new URLSearchParams("page=-1"))),
+    "",
+  );
+});
+
 test("새 버전은 문서 종류별로 마지막 버전의 뒤 숫자를 올린다", () => {
   assert.equal(nextPreviewVersion("terms", []), "v1.0");
   assert.equal(nextPreviewVersion("terms", previewTerms), "v1.2");
