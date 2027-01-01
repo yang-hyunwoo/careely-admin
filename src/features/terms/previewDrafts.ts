@@ -9,9 +9,30 @@ function draftKey(email: string) {
   return `careely:preview-terms:${email}`;
 }
 
-export function readPreviewDrafts(email: string): PreviewTermsDocument[] {
+function readPreviewDrafts(email: string): PreviewTermsDocument[] {
   const stored = sessionStorage.getItem(draftKey(email));
   return stored ? JSON.parse(stored) : [];
+}
+
+function publishedKey(email: string) {
+  return `${draftKey(email)}:published-ids`;
+}
+
+function readPublishedIds(email: string): string[] {
+  const stored = sessionStorage.getItem(publishedKey(email));
+  return stored ? JSON.parse(stored) : [];
+}
+
+export function readPreviewDocuments(
+  email: string,
+  initialDocuments: readonly PreviewTermsDocument[],
+): PreviewTermsDocument[] {
+  const publishedIds = new Set(readPublishedIds(email));
+  return [...readPreviewDrafts(email), ...initialDocuments].map((document) =>
+    publishedIds.has(document.id)
+      ? { ...document, status: "published" }
+      : document,
+  );
 }
 
 export function getNextPreviewDraftVersion(
@@ -37,14 +58,11 @@ export function savePreviewDraft(
   );
 }
 
-export function publishSavedPreviewDraft(email: string, id: string) {
-  const drafts = readPreviewDrafts(email);
+export function publishPreviewDocument(email: string, id: string) {
+  const publishedIds = new Set(readPublishedIds(email));
+  publishedIds.add(id);
   sessionStorage.setItem(
-    draftKey(email),
-    JSON.stringify(
-      drafts.map((draft) =>
-        draft.id === id ? { ...draft, status: "published" } : draft,
-      ),
-    ),
+    publishedKey(email),
+    JSON.stringify([...publishedIds]),
   );
 }

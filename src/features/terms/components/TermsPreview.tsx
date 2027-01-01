@@ -11,7 +11,7 @@ import { FormField } from "@/components/ui/FormField";
 import { DataTable } from "@/components/ui/DataTable";
 import { Pagination } from "@/components/ui/Pagination";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { publishSavedPreviewDraft, readPreviewDrafts } from "../previewDrafts";
+import { publishPreviewDocument, readPreviewDocuments } from "../previewDrafts";
 import {
   previewDocumentTypes,
   type PreviewTermsDocument,
@@ -71,7 +71,7 @@ export function TermsPreview({
 
   useEffect(() => {
     try {
-      setDocuments([...readPreviewDrafts(email), ...initialDocuments]);
+      setDocuments(readPreviewDocuments(email, initialDocuments));
     } catch {
       setDocuments(initialDocuments);
     }
@@ -139,7 +139,7 @@ export function TermsPreview({
   function publish() {
     if (!selected || !canPublish || !confirming) return;
     try {
-      if (selected.content) publishSavedPreviewDraft(email, selected.id);
+      publishPreviewDocument(email, selected.id);
     } catch {
       setConfirming(false);
       setNotice("게시 상태를 저장하지 못했습니다. 다시 시도해 주세요.");
@@ -410,7 +410,7 @@ export function TermsPreview({
         </section>
       )}
       <p className="terms-management__preview-note">
-        개발 미리보기 · 예시 문서의 게시 상태는 새로고침하면 초기화됩니다.
+        개발 미리보기 · 게시 상태는 현재 브라우저 탭에만 저장됩니다.
       </p>
     </>
   );
