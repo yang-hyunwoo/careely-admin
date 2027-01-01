@@ -7,10 +7,10 @@ import type {
 } from "../dto/sessionDto";
 
 async function openSession(
-  path: "/api/auth/web/login" | "/api/auth/web/refresh",
+  path: "/api/auth/v1/web/login" | "/api/auth/v1/web/refresh",
   login?: LoginDto,
 ) {
-  const csrf = await request<CsrfDto>("/api/auth/csrf");
+  const csrf = await request<CsrfDto>("/api/auth/v1/csrf");
   if (csrf?.headerName !== "X-XSRF-TOKEN" || !csrf.token) {
     throw new ApiError(502);
   }
@@ -21,10 +21,10 @@ async function openSession(
     headers,
     body: login ? JSON.stringify(login) : undefined,
   });
-  const account = await request<AccountDto>("/api/auth/me", {
+  const account = await request<AccountDto>("/api/auth/v1/me", {
     headers: { Authorization: `Bearer ${accessToken}` },
   });
-  if (typeof account?.accountId !== "string" || !account.accountId.trim()) {
+  if (!Number.isSafeInteger(account?.accountId) || account.accountId <= 0) {
     throw new ApiError(502);
   }
   if (account.role !== "ADMIN") throw new ApiError(403, "ADMIN_REQUIRED");
@@ -32,7 +32,7 @@ async function openSession(
 }
 
 export const loginAdmin = (login: LoginDto) =>
-  withSessionLock(() => openSession("/api/auth/web/login", login));
+  withSessionLock(() => openSession("/api/auth/v1/web/login", login));
 
 async function withSessionLock<T>(action: () => Promise<T>) {
   if (!navigator.locks?.request) {
@@ -44,6 +44,6 @@ async function withSessionLock<T>(action: () => Promise<T>) {
 export function restoreAdmin(checkSession?: () => void) {
   return withSessionLock(() => {
     checkSession?.();
-    return openSession("/api/auth/web/refresh");
+    return openSession("/api/auth/v1/web/refresh");
   });
 }

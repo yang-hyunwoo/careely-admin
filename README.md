@@ -11,7 +11,7 @@ npm run dev
 
 Gateway 주소는 `.env.example`을 참고해 `API_BASE_URL`로 설정합니다. 브라우저는 같은 출처의 `/api` 경로를 사용합니다. 로컬은 localhost, 운영은 HTTPS에서 실행합니다.
 
-화면 작업 시 클라이언트 컴포넌트에서 `AdminGate`에 로그인 폼을 연결하고, 인증된 영역에 `AdminShell`과 메뉴를 배치합니다. 게이트는 웹 세션을 복구하거나 로그인한 뒤 `/api/auth/me` 응답에서 `ADMIN`을 확인합니다. 보호 데이터는 게이트 통과 후 요청하고, Gateway 뒤의 서비스는 매 요청마다 토큰과 권한을 검증해야 합니다.
+화면 작업 시 클라이언트 컴포넌트에서 `AdminGate`에 로그인 폼을 연결하고, 인증된 영역에 `AdminShell`과 메뉴를 배치합니다. 게이트는 웹 세션을 복구하거나 로그인한 뒤 `/api/auth/v1/me` 응답에서 `ADMIN`을 확인합니다. 보호 데이터는 게이트 통과 후 요청하고, Gateway 뒤의 서비스는 매 요청마다 토큰과 권한을 검증해야 합니다.
 
 인증 상태는 `useAdminSessionStore`에서 구독합니다. Zustand 스토어는 Access Token을 메모리에 두며, 새로고침 시 HttpOnly Refresh 쿠키로 세션을 복구합니다.
 
