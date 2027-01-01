@@ -24,10 +24,7 @@ const client = load("src/lib/api/client.ts");
 
 function fixture(t, fetchMock, refresh) {
   t.mock.method(globalThis, "fetch", fetchMock);
-  const session = (
-    accessToken,
-    accountId = "00000000-0000-4000-8000-000000000001",
-  ) => ({
+  const session = (accessToken, accountId = 1) => ({
     accessToken,
     account: { accountId, email: "admin@example.test", role: "ADMIN" },
   });
@@ -127,7 +124,7 @@ test("다른 탭의 계정으로 갱신되면 요청을 재시도하지 않고 �
       calls.push(token(options));
       return unauthorized();
     },
-    (session) => session("other-admin", "00000000-0000-4000-8000-000000000002"),
+    (session) => session("other-admin", 2),
   );
   await store.getState().initialize();
   await assert.rejects(adminRequest("/api/items"), { code: "SESSION_CHANGED" });
@@ -148,4 +145,50 @@ test("쓰기 요청은 세션을 갱신해도 다시 전송하지 않는다", as
   });
   assert.deepEqual(calls, ["POST"]);
   assert.equal(restores(), 2);
+});
+
+test("웹 로그인과 갱신은 v1 인증 경로 및 숫자 계정 ID를 사용한다", async (t) => {
+  const { loginAdmin, restoreAdmin } = load(
+    "src/features/auth/api/sessionApi.ts",
+    {
+      "@/lib/api/client": client,
+    },
+  );
+  const locks = Object.getOwnPropertyDescriptor(navigator, "locks");
+  Object.defineProperty(navigator, "locks", {
+    configurable: true,
+    value: { request: async (_name, action) => action() },
+  });
+  t.after(() => {
+    if (locks) Object.defineProperty(navigator, "locks", locks);
+    else delete navigator.locks;
+  });
+  const account = { accountId: 42, email: "admin@example.test", role: "ADMIN" };
+  const expected = [
+    ["/api/auth/v1/csrf", "GET", { headerName: "X-XSRF-TOKEN", token: "csrf" }],
+    ["/api/auth/v1/web/login", "POST", { accessToken: "login-token" }],
+    ["/api/auth/v1/me", "GET", account],
+    ["/api/auth/v1/csrf", "GET", { headerName: "X-XSRF-TOKEN", token: "csrf" }],
+    ["/api/auth/v1/web/refresh", "POST", { accessToken: "refresh-token" }],
+    ["/api/auth/v1/me", "GET", account],
+  ];
+  t.mock.method(globalThis, "fetch", async (path, options) => {
+    const [expectedPath, method, data] = expected.shift();
+    assert.equal(path, expectedPath);
+    assert.equal(options.method ?? "GET", method);
+    return Response.json({ resultCode: "SUCCESS", data });
+  });
+
+  assert.deepEqual(
+    await loginAdmin({ email: account.email, password: "mock" }),
+    {
+      accessToken: "login-token",
+      account,
+    },
+  );
+  assert.deepEqual(await restoreAdmin(), {
+    accessToken: "refresh-token",
+    account,
+  });
+  assert.equal(expected.length, 0);
 });
