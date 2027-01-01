@@ -11,8 +11,10 @@ import { AdminLoginLayout } from "./AdminLoginLayout";
 export function AdminGate({
   children,
   renderLogin,
+  loadingContent,
 }: {
   children: ReactNode;
+  loadingContent?: ReactNode;
   renderLogin: (props: {
     onLogin: (login: LoginDto) => Promise<void>;
     message?: string;
@@ -42,9 +44,11 @@ export function AdminGate({
     );
   if (state.kind === "loading" || state.kind === "idle")
     return (
-      <main className="admin-session-loading">
-        <LoadingStatus label="세션 확인 중…" />
-      </main>
+      loadingContent ?? (
+        <main className="admin-session-loading">
+          <LoadingStatus label="세션 확인 중…" />
+        </main>
+      )
     );
   return renderLogin({
     onLogin: signIn,

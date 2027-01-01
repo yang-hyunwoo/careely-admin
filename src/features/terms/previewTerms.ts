@@ -1,13 +1,10 @@
 export const previewDocumentTypes = {
-  terms: "이용약관",
+  terms: "서비스 이용약관",
   privacy: "개인정보 처리방침",
   consent: "개인정보 수집·이용 동의",
 } as const;
 
-export const previewDocumentTitles = {
-  ...previewDocumentTypes,
-  terms: "서비스 이용약관",
-} as const;
+export const previewDocumentTitles = previewDocumentTypes;
 
 export type PreviewTermsDocument = {
   id: string;
