@@ -1,8 +1,13 @@
 "use client";
 
+import "./AdminGate.css";
 import { useEffect, type ReactNode } from "react";
+import { Button } from "@/components/ui/Button";
+import { Alert, LoadingStatus } from "@/components/ui/Feedback";
 import type { LoginDto } from "../dto/sessionDto";
 import { useAdminSessionStore } from "../store/useAdminSessionStore";
+import { AdminLoginLayout } from "./AdminLoginLayout";
+
 export function AdminGate({
   children,
   renderLogin,
@@ -25,23 +30,20 @@ export function AdminGate({
   if (state.kind === "ready") return children;
   if (state.kind === "error")
     return (
-      <main className="login">
-        <section className="panel">
+      <AdminLoginLayout>
+        <section>
           <h1>세션 확인 실패</h1>
-          <p role="alert">{state.message}</p>
-          <button onClick={() => void initialize()}>다시 시도</button>
+          <Alert>{state.message}</Alert>
+          <Button variant="primary" onClick={() => void initialize()}>
+            다시 시도
+          </Button>
         </section>
-      </main>
+      </AdminLoginLayout>
     );
   if (state.kind === "loading" || state.kind === "idle")
     return (
-      <main className="login" aria-busy="true" aria-label="세션 확인 중">
-        <section className="panel skeleton" aria-hidden="true">
-          <div />
-          <div />
-          <div />
-          <div />
-        </section>
+      <main className="admin-session-loading">
+        <LoadingStatus label="세션 확인 중…" />
       </main>
     );
   return renderLogin({

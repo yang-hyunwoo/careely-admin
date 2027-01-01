@@ -1,0 +1,122 @@
+.rich-editor {
+  min-width: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+}
+
+.rich-editor__toolbar,
+.rich-editor__table-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--space-2) / 2);
+}
+
+.rich-editor__toolbar {
+  padding: var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-canvas);
+  font-size: var(--text-xs);
+}
+
+.rich-editor__table-tools {
+  flex-basis: 100%;
+}
+
+.rich-editor__source {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+}
+
+.rich-editor__source textarea {
+  min-height: 18rem;
+  resize: vertical;
+  font-family: monospace;
+}
+
+.rich-editor__source-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.rich-editor__toolbar .ui-button {
+  min-height: calc(var(--size-control) - var(--space-2));
+  padding: 0 var(--space-2);
+}
+
+.rich-editor__toolbar [aria-pressed="true"] {
+  color: var(--color-accent);
+  background: var(--color-accent-subtle);
+}
+
+.rich-editor__toolbar label {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--space-2) / 2);
+}
+
+.rich-editor__toolbar input[type="color"] {
+  width: var(--size-control);
+}
+
+.rich-editor__toolbar input[inputmode="url"] {
+  width: 12rem;
+  max-width: 100%;
+  font: inherit;
+}
+
+.rich-editor__content .tiptap {
+  min-width: 0;
+  padding: var(--space-4);
+  overflow-wrap: anywhere;
+}
+
+.rich-editor__content .tiptap[contenteditable="true"] {
+  min-height: 18rem;
+}
+
+.rich-editor:focus-within {
+  border-color: var(--color-accent);
+}
+
+.rich-editor__content .tiptap > :first-child {
+  margin-top: 0;
+}
+
+.rich-editor__content .tiptap > :last-child {
+  margin-bottom: 0;
+}
+
+.rich-editor__content .tableWrapper {
+  overflow-x: auto;
+}
+
+.rich-editor__content table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.rich-editor__content :is(th, td) {
+  position: relative;
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+}
+
+.rich-editor__content .selectedCell {
+  background: var(--color-accent-subtle);
+}
+
+.rich-editor__content .column-resize-handle {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 2px;
+  background: var(--color-accent);
+}
+
+.rich-editor__content .resize-cursor {
+  cursor: col-resize;
+}

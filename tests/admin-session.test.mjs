@@ -24,6 +24,24 @@ const client = load("src/lib/api/client.ts");
 
 function fixture(t, fetchMock, refresh) {
   t.mock.method(globalThis, "fetch", fetchMock);
+  const storage = new Map();
+  const previousStorage = Object.getOwnPropertyDescriptor(
+    globalThis,
+    "sessionStorage",
+  );
+  Object.defineProperty(globalThis, "sessionStorage", {
+    configurable: true,
+    value: {
+      getItem: (key) => storage.get(key) ?? null,
+      setItem: (key, value) => storage.set(key, value),
+      removeItem: (key) => storage.delete(key),
+    },
+  });
+  t.after(() => {
+    if (previousStorage)
+      Object.defineProperty(globalThis, "sessionStorage", previousStorage);
+    else delete globalThis.sessionStorage;
+  });
   const session = (accessToken, accountId = 1) => ({
     accessToken,
     account: { accountId, email: "admin@example.test", role: "ADMIN" },
@@ -57,6 +75,22 @@ function fixture(t, fetchMock, refresh) {
 const unauthorized = () => new Response(null, { status: 401 });
 const ok = () => Response.json({ resultCode: "SUCCESS", data: "ok" });
 const token = ({ headers }) => headers.get("Authorization");
+
+test("로그아웃하면 현재 세션과 같은 탭의 자동 복원을 종료한다", async (t) => {
+  const { store, restores } = fixture(t);
+  await store.getState().initialize();
+  const { loginId } = store.getState().state.session;
+  store.getState().signOut();
+  assert.equal(store.getState().state.kind, "login");
+  assert.throws(() => store.getState().sessionFor(loginId), {
+    code: "SESSION_CHANGED",
+  });
+
+  store.setState({ state: { kind: "idle" } });
+  await store.getState().initialize();
+  assert.equal(store.getState().state.kind, "login");
+  assert.equal(restores(), 1);
+});
 
 test("동일 로그인에서 동시 401은 한 번 갱신하고 새 토큰으로 조회한다", async (t) => {
   const { adminRequest, store, restores } = fixture(t, async (_, options) =>

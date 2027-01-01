@@ -17,6 +17,10 @@ Gateway 주소는 `.env.example`을 참고해 `API_BASE_URL`로 설정합니다.
 
 약관 관리 연동에는 목록·상세·게시 경로와 DTO, 게시 가능 상태 및 관리자 권한 계약이 필요합니다. 로그아웃에는 Refresh 토큰 폐기와 쿠키 만료를 처리하는 서버 경로가 필요합니다.
 
+## 글꼴
+
+관리자 웹은 Pretendard 1.3.9 웹폰트를 로컬에서 제공합니다. 출처는 [Pretendard](https://github.com/orioncactus/pretendard)이며, SIL Open Font License 1.1 원문은 [public/fonts/Pretendard-LICENSE.txt](public/fonts/Pretendard-LICENSE.txt)에 있습니다.
+
 ## 검증
 
 ```bash

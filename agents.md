@@ -52,6 +52,15 @@
 - 웹의 키보드 조작, 포커스, 입력 레이블과 Android의 TalkBack 레이블을 확인한다.
 - 웹과 앱의 플랫폼별 특성을 고려하며, 공통화를 이유로 각 플랫폼의 사용성과 성능을 저하시키지 않는다.
 
+## UI Development
+
+- 관리자 UI 작업에는 .agents/skills/admin-ui/SKILL.md를 적용한다.
+- 현재 작업에 필요한 디자인 참조 문서만 확인한다.
+- 기존 Design Token과 공통 UI 컴포넌트를 우선 재사용한다.
+- 동일한 UI 패턴을 중복 구현하지 않는다.
+- 별도 요청 없이 .references/ 디렉터리를 탐색하지 않는다.
+- 기존 디자인 시스템을 임의로 변경하지 않는다.
+
 ## UI/UX & Design
 
 ### Skill Usage
