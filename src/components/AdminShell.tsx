@@ -1,15 +1,18 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { Button } from "./ui/Button";
 
 export function AdminShell({
   email,
   navigation,
   activePath,
+  onSignOut,
   children,
 }: {
   email: string;
   navigation: ReadonlyArray<{ href: string; label: string }>;
   activePath: string;
+  onSignOut: () => void;
   children: ReactNode;
 }) {
   return (
@@ -34,7 +37,10 @@ export function AdminShell({
         </nav>
       </aside>
       <div className="shell__workspace">
-        <header className="shell__account">{email}</header>
+        <header className="shell__account">
+          <span>{email}</span>
+          <Button onClick={onSignOut}>로그아웃</Button>
+        </header>
         <main id="admin-content" className="shell__content" tabIndex={-1}>
           {children}
         </main>

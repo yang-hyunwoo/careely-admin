@@ -17,12 +17,22 @@ type AdminSessionStore = {
   state: SessionState;
   initialize: () => Promise<void>;
   signIn: (login: LoginDto) => Promise<void>;
+  signOut: () => void;
   renew: (session: Session) => Promise<Session>;
   expire: (session: Session) => void;
   sessionFor: (loginId: symbol) => Session;
 };
 
 const pendingRenewals = new WeakMap<Session, Promise<Session>>();
+const signedOutKey = "careely.admin.signed-out";
+
+function wasSignedOut() {
+  try {
+    return sessionStorage.getItem(signedOutKey) !== null;
+  } catch {
+    return false;
+  }
+}
 
 function requiresLogin(error: unknown) {
   return (
@@ -36,6 +46,10 @@ export const useAdminSessionStore = create<AdminSessionStore>((set, get) => ({
   async initialize() {
     const { kind } = get().state;
     if (kind !== "idle" && kind !== "error") return;
+    if (wasSignedOut()) {
+      set({ state: { kind: "login" } });
+      return;
+    }
     set({ state: { kind: "loading" } });
     try {
       const session = await restoreAdmin();
@@ -95,6 +109,7 @@ export const useAdminSessionStore = create<AdminSessionStore>((set, get) => ({
     set({ state: { kind: "signingIn" } });
     try {
       const session = await loginAdmin(login);
+      if (wasSignedOut()) sessionStorage.removeItem(signedOutKey);
       set({
         state: { kind: "ready", session: { ...session, loginId: Symbol() } },
       });
@@ -104,6 +119,21 @@ export const useAdminSessionStore = create<AdminSessionStore>((set, get) => ({
           ? "관리자 계정으로 로그인해 주세요."
           : apiErrorMessage(error);
       set({ state: { kind: "login", message } });
+    }
+  },
+  signOut() {
+    if (get().state.kind !== "ready") return;
+    try {
+      sessionStorage.setItem(signedOutKey, "1");
+      set({ state: { kind: "login" } });
+    } catch {
+      set({
+        state: {
+          kind: "login",
+          message:
+            "브라우저 저장소를 쓸 수 없어 새로고침하면 세션이 복원될 수 있습니다.",
+        },
+      });
     }
   },
 }));

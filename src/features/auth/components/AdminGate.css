@@ -1,0 +1,11 @@
+.admin-login__form-area section > .ui-alert {
+  margin-block: var(--space-4);
+}
+
+.admin-session-loading {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  padding: var(--space-4);
+  color: var(--color-muted);
+}
